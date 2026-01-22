@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+include requirements.txt
+recursive-include languages/templates *
+recursive-include templates *
+recursive-include static *

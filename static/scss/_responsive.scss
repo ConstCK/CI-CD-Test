@@ -1,0 +1,22 @@
+@media (max-width: 768px) {
+  .container {
+    padding: $spacing-sm;
+  }
+
+  .main {
+    padding: $spacing-md;
+  }
+
+  .header nav {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    flex-direction: column;
+  }
+}

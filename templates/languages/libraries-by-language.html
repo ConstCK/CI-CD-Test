@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Библиотеки {{ language.name }}{% endblock %}
+
+{% block main %}
+<div class="back-link">
+    <a href="{% url 'languages:language_detail' language.id %}">← Назад к {{ language.name }}</a>
+</div>
+
+<h1>Библиотеки для {{ language.name }}</h1>
+<p class="count-info">Найдено библиотек: {{ libraries.count }}</p>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Следующая →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if libraries %}
+<div class="grid">
+    {% for library in libraries %}
+    <div class="card">
+        <h3>
+            <a href="{% url 'languages:library_detail' library.id %}">{{ library.name }}</a>
+        </h3>
+        <div class="badges">
+            <span class="badge">{{ library.category }}</span>
+            <span class="badge">⭐ {{ library.stars }}</span>
+        </div>
+        <p>{{ library.short_description }}</p>
+        <p class="meta-info">
+            Версия: {{ library.version }} | Загрузок: {{ library.downloads }}
+        </p>
+        <div class="card-actions">
+            <a href="{% url 'languages:library_detail' library.id %}" class="btn">Подробнее</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Следующая →</a>
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="card">
+    <p>Библиотеки для {{ language.name }} пока не добавлены.</p>
+</div>
+{% endif %}
+{% endblock %}

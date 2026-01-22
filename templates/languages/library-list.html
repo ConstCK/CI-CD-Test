@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Библиотеки{% endblock %}
+
+{% block main %}
+<h1>Все библиотеки</h1>
+<p class="count-info">Всего библиотек: {{ libraries.count }}</p>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Следующая →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="grid">
+    {% for library in libraries %}
+    <div class="card">
+        <h3>
+            <a href="{% url 'languages:library_detail' library.id %}">{{ library.name }}</a>
+        </h3>
+        <div class="badges">
+            <span class="badge">{{ library.language.name }}</span>
+            <span class="badge">{{ library.category }}</span>
+            <span class="badge">⭐ {{ library.stars }}</span>
+        </div>
+        <p>{{ library.short_description }}</p>
+        <p class="meta-info">
+            Версия: {{ library.version }} | Загрузок: {{ library.downloads|default:"N/A" }}
+        </p>
+        <div class="card-actions">
+            <a href="{% url 'languages:library_detail' library.id %}" class="btn">Подробнее</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>Библиотеки не найдены. Загрузите мок данные.</p>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">← Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Следующая →</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

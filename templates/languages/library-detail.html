@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ library.name }} - Детали{% endblock %}
+
+{% block main %}
+<div class="back-link">
+    <a href="{% url 'languages:library_list' %}">← Назад к списку библиотек</a>
+</div>
+
+<h1>{{ library.name }}</h1>
+<p class="subtitle">{{ library.short_description }}</p>
+
+<div class="badges">
+    <span class="badge">
+        Язык: <a href="{% url 'languages:language_detail' library.language.id %}">{{ library.language.name }}</a>
+    </span>
+    <span class="badge">{{ library.category }}</span>
+</div>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="number">⭐ {{ library.stars }}</div>
+        <div class="label">GitHub Stars</div>
+    </div>
+    <div class="stat-box">
+        <div class="number">{{ library.downloads }}</div>
+        <div class="label">Загрузок</div>
+    </div>
+    <div class="stat-box">
+        <div class="number">{{ library.version }}</div>
+        <div class="label">Версия</div>
+    </div>
+</div>
+
+<h2>Подробное описание</h2>
+<div class="card">
+    <p class="description-text">{{ library.description|linebreaks }}</p>
+</div>
+
+<h2>Дополнительная информация</h2>
+<div class="info-grid">
+    <div class="info-item">
+        <strong>Лицензия</strong>
+        {{ library.license }}
+    </div>
+    {% if library.website %}
+    <div class="info-item">
+        <strong>Веб-сайт</strong>
+        <a href="{{ library.website }}" target="_blank">Перейти</a>
+    </div>
+    {% endif %}
+    {% if library.github_url %}
+    <div class="info-item">
+        <strong>GitHub</strong>
+        <a href="{{ library.github_url }}" target="_blank">Репозиторий</a>
+    </div>
+    {% endif %}
+    {% if library.documentation_url %}
+    <div class="info-item">
+        <strong>Документация</strong>
+        <a href="{{ library.documentation_url }}" target="_blank">Читать</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if related_libraries %}
+<h2>Другие библиотеки для {{ library.language.name }}</h2>
+<div class="grid">
+    {% for related in related_libraries %}
+    <div class="card">
+        <h3>
+            <a href="{% url 'languages:library_detail' related.id %}">{{ related.name }}</a>
+        </h3>
+        <div class="badges">
+            <span class="badge">{{ related.category }}</span>
+            <span class="badge">⭐ {{ related.stars }}</span>
+        </div>
+        <p>{{ related.short_description }}</p>
+        <a href="{% url 'languages:library_detail' related.id %}" class="btn">Подробнее</a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

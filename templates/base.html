@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Programming Languages Database{% endblock %}</title>
+    {% load static %}
+    {% load sass_tags %}
+    <link href="{% sass_src 'scss/styles.scss' %}" rel="stylesheet" type="text/css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            {% block header %}
+            <nav>
+                <a href="{% url 'languages:home' %}" class="logo">🚀 ProgLang DB</a>
+                <ul class="nav-links">
+                    <li><a href="{% url 'languages:home' %}">Главная</a></li>
+                    <li><a href="{% url 'languages:language_list' %}">Языки</a></li>
+                    <li><a href="{% url 'languages:library_list' %}">Библиотеки</a></li>
+                </ul>
+            </nav>
+            {% endblock %}
+        </header>
+
+        <main class="main">
+            {% if page_title %}
+            <div class="page-title">{{ page_title }}</div>
+            {% endif %}
+
+            {% include 'components/messages-block.html' %}
+
+            {% block main %}{% endblock %}
+
+            {% block scripts %}
+            {% endblock %}
+        </main>
+
+        <footer class="footer">
+            {% block footer %}
+            <p>&copy; 2026 Programming Languages Database. Тестовый проект.</p>
+            {% endblock %}
+        </footer>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

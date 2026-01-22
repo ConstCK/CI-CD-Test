@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ language.name }} - Детали{% endblock %}
+
+{% block main %}
+<div class="back-link">
+    <a href="{% url 'languages:language_list' %}">← Назад к списку языков</a>
+</div>
+
+<h1>{{ language.name }}</h1>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="number">{{ language.year_created }}</div>
+        <div class="label">Год создания</div>
+    </div>
+    <div class="stat-box">
+        <div class="number">#{{ language.popularity_rank }}</div>
+        <div class="label">Рейтинг популярности</div>
+    </div>
+    <div class="stat-box">
+        <div class="number">{{ libraries.count }}</div>
+        <div class="label">Библиотек</div>
+    </div>
+</div>
+
+<h2>Основная информация</h2>
+<div class="info-grid">
+    <div class="info-item">
+        <strong>Создатель</strong>
+        {{ language.creator }}
+    </div>
+    <div class="info-item">
+        <strong>Парадигма</strong>
+        {{ language.paradigm }}
+    </div>
+    <div class="info-item">
+        <strong>Типизация</strong>
+        {{ language.typing }}
+    </div>
+    {% if language.website %}
+    <div class="info-item">
+        <strong>Веб-сайт</strong>
+        <a href="{{ language.website }}" target="_blank">{{ language.website }}</a>
+    </div>
+    {% endif %}
+</div>
+
+<h2>Описание</h2>
+<div class="card">
+    <p class="description-text">{{ language.description|linebreaks }}</p>
+</div>
+
+<h2>Основные применения</h2>
+<div class="card">
+    <p class="description-text">{{ language.use_cases|linebreaks }}</p>
+</div>
+
+<h2>Популярные библиотеки для {{ language.name }}</h2>
+{% if libraries %}
+<div class="grid">
+    {% for library in libraries %}
+    <div class="card">
+        <h3>
+            <a href="{% url 'languages:library_detail' library.id %}">{{ library.name }}</a>
+        </h3>
+        <div class="badges">
+            <span class="badge">⭐ {{ library.stars }}</span>
+            <span class="badge">{{ library.category }}</span>
+        </div>
+        <p>{{ library.short_description }}</p>
+        <a href="{% url 'languages:library_detail' library.id %}" class="btn">Подробнее</a>
+    </div>
+    {% endfor %}
+</div>
+<div class="actions-center">
+    <a href="{% url 'languages:libraries_by_language' language.id %}" class="btn">Все библиотеки {{ language.name }}</a>
+</div>
+{% else %}
+<p>Библиотеки для этого языка пока не добавлены.</p>
+{% endif %}
+{% endblock %}

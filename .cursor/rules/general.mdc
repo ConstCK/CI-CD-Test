@@ -1,0 +1,248 @@
+# Django Project Rules
+
+## Architecture
+
+- Use modular monolithic architecture where each Django app is an independent unit
+- Each module follows standard Django structure with additional files: services/, repositories/, utils/
+- Layer dependencies: views → services → repositories → models
+- Static files in root `static/` directory (shared for all modules)
+- Templates in root `templates/` directory
+
+## Naming Conventions
+
+- Folders: `snake_case` (e.g., `user_profile/`, `order_management/`)
+- Python files: `snake_case` (e.g., `user_service.py`, `test_user_service.py`)
+- Template files: `kebab-case` (e.g., `user-list.html`, `create-user-form.html`)
+- Classes: `PascalCase` (e.g., `UserService`, `CreateUserUseCase`)
+- Functions/Variables: `snake_case` (e.g., `get_user_by_id()`, `user_email`)
+- Constants: `UPPER_SNAKE_CASE` (e.g., `MAX_RETRY_COUNT`, `DEFAULT_TIMEOUT`)
+
+## Django-Specific Rules
+
+### URLs
+- Main `urls.py` in `core/urls.py`
+- Each module has its own `urls.py`
+- Use detailed route names: `name='users_list'` instead of namespace
+- Example: `path('users/', views.UserListView.as_view(), name='users_list')`
+
+### Models
+- Models in `models.py` at module root
+- Use `Meta` class for metadata
+- Always define `__str__` method
+- Use `related_name` for ForeignKey and ManyToMany
+- Use `verbose_name` for model attributes
+
+### Views
+- Use Class-Based Views when possible (ListView, DetailView, CreateView, UpdateView, DeleteView)
+- Use `paginate_by` for pagination in Class-Based Views
+- Always use `order_by()` in `get_queryset()` for stable pagination
+- Use `LoginRequiredMixin` for protected views
+- Use `reverse_lazy` for URL reversing in class attributes
+
+### Forms
+- Forms in `forms.py` at module root
+- Use `forms.ModelForm` for model forms
+- Validate in `clean_*` methods
+- Use widgets with `attrs` for CSS classes
+
+### Services
+- Services in `services/[module_name]_service.py`
+- Services contain business logic and coordinate operations
+- Services use repositories for data access
+- Services use utils for helper operations
+
+### Repositories
+- Repositories in `repositories/[module_name]_repository.py`
+- Repositories contain data access logic via ORM
+- Repositories work only with models
+
+### Utils
+- Utils in `utils/[module_name]_utils.py`
+- Use classes for utilities when possible
+- Utils are independent helper functions
+
+### Constants
+- Constants in `constants.py` at module root
+- Use `UPPER_SNAKE_CASE` for constant names
+
+### Signals
+- Signals in `signals.py` at module root
+- Use `@receiver` decorator for Django signals
+- Import signals in `apps.py` `ready()` method
+
+## Frontend Rules
+
+### Templates
+- All templates inherit from `base.html`
+- Use `{% extends "base.html" %}` and `{% load static %}`
+- Base template structure:
+  - `<header class="header">` - contains `header` block
+  - `<main class="main">` - contains:
+    - `<div class="page-title">` - displays `page_title` from context
+    - `{% include 'components/messages_block.html' %}`
+    - `{% block main %}` - main page content
+    - `{% block scripts %}` - scripts (inside main, use `{{ block.super }}`)
+  - `<footer class="footer">` - contains `footer` block
+
+### SCSS
+- Use SCSS preprocessors: `libsass`, `django-compressor`, `django-sass-processor`
+- SCSS files in `static/scss/`
+- Main file: `styles.scss` imports: `_reset.scss`, `_variables.scss`, `_responsive.scss`, `_mixins.scss`
+- Use simplified class names in HTML (e.g., `card`, `btn`, `header`)
+
+### JavaScript
+- Use JavaScript ONLY when absolutely necessary
+- Prefer server-side form processing and Django template tags
+- JavaScript is included in `scripts` block with `{{ block.super }}`
+- Use JavaScript only for: dynamic content updates (AJAX), interactive components, real-time validation
+- Avoid JavaScript for: form validation (use Django forms), form processing (use server-side), simple interactivity (use CSS)
+
+### Pagination
+- Use `page_obj` in templates for paginated data
+- Always preserve query parameters in pagination links
+- Use `{% if page_obj.has_other_pages %}` to show pagination controls
+
+## Code Style and Type Annotations
+
+### Type Annotations (Python 3.10+)
+- **ALWAYS use modern Python 3.10+ syntax for type annotations**
+- Use `User | None` instead of `Optional[User]`
+- Use `list[User]` instead of `List[User]`
+- Use `dict[str, Any]` instead of `Dict[str, Any]`
+- Use `tuple[int, str]` instead of `Tuple[int, str]`
+- Use `set[int]` instead of `Set[int]`
+- **DON'T import** `Optional`, `List`, `Dict`, `Tuple`, `Set` from `typing`
+
+```python
+# ✅ Correct - Python 3.10+
+def get_user(user_id: int) -> User | None:
+    try:
+        return User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        return None
+
+def get_users() -> list[User]:
+    return list(User.objects.all())
+
+# ❌ Wrong - old syntax
+from typing import Optional, List
+def get_user(user_id: int) -> Optional[User]:
+    try:
+        return User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        return None
+```
+
+### Quotes
+- Python: Use single quotes `'` for f-strings
+- Inside f-strings: Use double quotes `"` for string literals
+- HTML/JavaScript: Use double quotes `"` for attributes and strings
+
+### Imports
+- All imports must be at the top of the file
+- Group imports: standard library → third-party libraries → local imports
+- Empty line between import groups
+- Use absolute imports (from project root)
+- Never import inside functions or methods
+
+### Exception Handling
+- Use `err` instead of `e` for exception variables
+- Use `exc_info=True` when logging exceptions
+- Don't log passwords, tokens, or sensitive data
+
+### Transactions
+- Django views work within a transaction by default
+- Use `@transaction.atomic` only when explicitly required for complex atomic operations
+
+## Logging
+
+- Configure logging in `core/settings/base.py`
+- Use `logging.getLogger(__name__)` in modules
+- Log levels: DEBUG (development), INFO, WARNING, ERROR, CRITICAL
+- Log files in `logs/` directory: `main.log`, `errors.log`
+- Use `exc_info=True` when logging exceptions
+
+## Best Practices
+
+- Separation of concerns: Views → Forms → Services → Repositories → Models
+- Use `select_related` for ForeignKey relationships
+- Use `prefetch_related` for ManyToMany and reverse ForeignKey
+- Use `only()` and `defer()` for selective field loading
+- Always use `{% csrf_token %}` in forms
+- Use `{% url %}` instead of hardcoded URLs
+- Use `{{ block.super }}` in template blocks
+- Test coverage should be > 80%
+- Use `pytest` and `pytest-django` for testing
+
+## SOLID Principles
+
+- Single Responsibility Principle (SRP)
+- Open/Closed Principle (OCP)
+- Liskov Substitution Principle (LSP)
+- Interface Segregation Principle (ISP)
+- Dependency Inversion Principle (DIP)
+
+## Docker
+
+- Use multi-stage builds for production Dockerfile
+- Use `gunicorn` for production instead of `runserver`
+- Use Docker volumes for development (hot reload)
+- Don't store secrets in Dockerfile
+- Use `.env` files for environment variables
+
+## Development Tools
+
+- Use `django-silk` for performance profiling (development only)
+- Use `Flower` for Celery monitoring (development only)
+
+## Important Notes
+
+- **Always use modern Python 3.10+ syntax for type annotations** (`User | None`, `list[User]`, `dict[str, Any]`)
+- Use `logging.getLogger(__name__)` in modules to get logger
+- Use `exc_info=True` when logging exceptions to preserve full traceback
+- Don't log passwords, tokens, or sensitive data
+- Use Docker volumes for development (hot reload)
+- Don't store secrets in Dockerfile
+- Use `.env` files for environment variables
+- **Always use `order_by()` for stable pagination** (important for correct pagination)
+- **Use query optimization to avoid N+1 problems** (use `select_related()`, `prefetch_related()`, `only()`, `defer()`)
+- Use `reverse_lazy` for URL reversing in class attributes
+- Always use `{% csrf_token %}` in forms
+- Use `{% url %}` instead of hardcoded URLs
+- Use `{{ block.super }}` in template blocks
+- Use simplified class names in HTML
+- Use JavaScript only when absolutely necessary
+- Use `@receiver` decorator for Django signals
+- Import signals in `apps.py` `ready()` method
+- Use gunicorn for production instead of runserver
+- **All imports must be at the top of the file** (group: standard library → third-party → local)
+
+## Documentation
+
+- DO NOT create excessive documentation and unnecessary MD files unless explicitly requested
+- Create documentation only upon explicit user request
+- Avoid creating README.md, CHANGELOG.md, CONTRIBUTING.md and other MD files without request
+- Do not add excessive docstrings and comments to code without necessity
+
+## HTML Parsing
+
+- If HTML page parsing is used in the project, use **selenium + beautifulsoup4 (bs4)**
+- For Selenium, use the default driver (e.g., `webdriver.Chrome()`)
+- If the default driver doesn't work (blocked by the site), then use **undetected-chromedriver**
+- Always use `selenium` for getting dynamic content
+- Always use `beautifulsoup4` for HTML parsing
+- Always close the driver in a `finally` block
+- **Try to implement dynamic page loading/pagination/clicking "Next" button etc., if needed to get all data from the page**
+- **Always consider whether tag classes are dynamically generated when selecting selectors**
+- **Always consider whether the page loads dynamically (e.g., using Vue, React, Angular, etc.)**
+
+## Debugging and Logging
+
+- When debugging, cover all critical places with temporary logs to identify errors
+- After identifying and fixing errors, **always remove or optimize temporary logs**
+- Keep only necessary logs for production
+- Use different log levels: `DEBUG` for debugging, `INFO`/`WARNING`/`ERROR` for production
+- Temporary logs should be marked as `DEBUG` or have `[DEBUG]`/`[TEMP]` prefix
+- After debugging, remove all temporary logs
+- Keep only logs needed for production monitoring
+- Use `exc_info=True` for logging exceptions with full traceback

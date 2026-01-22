@@ -1,0 +1,279 @@
+@import 'reset';
+@import 'variables';
+@import 'mixins';
+@import 'responsive';
+
+body {
+  font-family: $font-family;
+  line-height: $line-height;
+  color: $text-color;
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: $container-max-width;
+  margin: 0 auto;
+  padding: $container-padding;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.95);
+  padding: $spacing-md 0;
+  box-shadow: $shadow-sm;
+  margin-bottom: $spacing-lg;
+  border-radius: $border-radius;
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+  }
+
+  .logo {
+    font-size: $font-size-xl;
+    font-weight: bold;
+    color: $primary-color;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: $spacing-md;
+    list-style: none;
+
+    a {
+      color: $text-color;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: $border-radius-small;
+      transition: all $transition;
+
+      &:hover {
+        background: $primary-color;
+        color: $bg-white;
+      }
+    }
+  }
+}
+
+.main {
+  background: $bg-white;
+  padding: $spacing-xl;
+  border-radius: $border-radius;
+  box-shadow: $shadow-md;
+  margin-bottom: $spacing-lg;
+}
+
+.page-title {
+  color: $primary-color;
+  margin-bottom: $spacing-md;
+  font-size: $font-size-xxl;
+}
+
+h1 {
+  color: $primary-color;
+  margin-bottom: $spacing-md;
+  font-size: $font-size-xxl;
+}
+
+h2 {
+  color: $secondary-color;
+  margin: $spacing-lg 0 $spacing-sm;
+  font-size: 28px;
+}
+
+.card {
+  @include card;
+
+  h3 {
+    color: $primary-color;
+    margin-bottom: $spacing-sm;
+    font-size: 22px;
+
+    a {
+      color: $primary-color;
+      text-decoration: none;
+      font-weight: bold;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  p {
+    color: $text-light;
+    margin: $spacing-sm 0;
+  }
+}
+
+.badge {
+  @include badge;
+}
+
+.btn {
+  @include btn;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  margin: $spacing-md 0;
+}
+
+.info-item {
+  padding: 15px;
+  background: $bg-light;
+  border-radius: $border-radius-small;
+  border-left: 3px solid $primary-color;
+
+  strong {
+    color: $secondary-color;
+    display: block;
+    margin-bottom: $spacing-xs;
+  }
+}
+
+.footer {
+  text-align: center;
+  padding: $spacing-md;
+  color: $bg-white;
+  margin-top: $spacing-lg;
+}
+
+.stats {
+  display: flex;
+  gap: $spacing-md;
+  margin: $spacing-md 0;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  @include stat-box;
+
+  .number {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: $spacing-xs;
+  }
+
+  .label {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+}
+
+// Additional styles
+.home-content {
+  text-align: center;
+  padding: $spacing-xl 0;
+
+  h1 {
+    font-size: $font-size-xxxl;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.home-subtitle {
+  font-size: $font-size-lg;
+  color: $text-light;
+  margin-bottom: $spacing-xl;
+}
+
+.home-actions {
+  display: flex;
+  gap: $spacing-md;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-large {
+  font-size: $font-size-lg;
+  padding: 15px 30px;
+}
+
+.btn-secondary {
+  background: $secondary-color;
+
+  &:hover {
+    background: darken($secondary-color, 10%);
+  }
+}
+
+.features {
+  margin-top: 60px;
+
+  h2 {
+    text-align: center;
+    margin-bottom: $spacing-lg;
+  }
+}
+
+.count-info {
+  color: $text-light;
+  margin-bottom: $spacing-lg;
+}
+
+.back-link {
+  margin-bottom: $spacing-md;
+
+  a {
+    color: $primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.subtitle {
+  font-size: $font-size-lg;
+  color: $text-light;
+}
+
+.badges {
+  margin: $spacing-sm 0;
+}
+
+.info-text {
+  margin-top: $spacing-sm;
+}
+
+.card-actions {
+  margin-top: 15px;
+}
+
+.meta-info {
+  font-size: 14px;
+  color: $text-lighter;
+  margin-top: $spacing-sm;
+}
+
+.description-text {
+  white-space: pre-line;
+}
+
+.actions-center {
+  margin-top: $spacing-md;
+  text-align: center;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: $spacing-md;
+  margin: $spacing-lg 0;
+}
